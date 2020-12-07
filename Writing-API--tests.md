@@ -1,29 +1,28 @@
-The SCAF's API testing main feature is the ability to use models to validate request/response automatically on the core level without test layer impact.
+The PyCats's API testing main feature is the ability to use models to validate request/response automatically on the core level without test layer impact.
 On the tests layer, you need to prepare a response model and specify expected conditions, and the system does the rest for you.
 
 The right way to use rest_qa_api module is to create the Models that represent your API endpoint's Request and Response, wrap them to Builder and create necessary "build" methods:
 
-**scaf/project/api/endpoints/user_endpoint.py**
+**pycats/project/api/endpoints/user_endpoint.py**
 
 ```python
 from typing import Dict
-from common.rest_qa_api.base_endpoint import BaseRequestModel, BaseResponseModel, endpoint_factory
-from common.rest_qa_api.rest_checkers import check_status
-from common.rest_qa_api.rest_utils import SKIP, scaf_dataclass
+from common.facade.api import BaseRequestModel, BaseResponseModel, endpoint_factory
+from common.facade.api import SKIP, pycats_dataclass, rest_checkers
 
 # URL to API
 base_url = "https://reqres.in/api/"
 
 # Builder class contains request/response Models, endpoint object
 # and methods (a.k.a "builders") to construct the request to the API
-@scaf_dataclass
+@pycats_dataclass
 class UserEndpointBuilder:
     # HTTP Request Model for /users Endpoint
-    @scaf_dataclass
+    @pycats_dataclass
     class _UsersEndpointRequestModel(BaseRequestModel):
-        # URL's endpoint part.
+        # URL's resource part.
         # You can use type annotation here from typing module: str, Dict, etc, or you can omit this
-        endpoint: str = 'users'
+        resource: str = 'users'
         # Headers need to send in request
         headers: Dict = {"Content-Type": "application/json"}
         # JSON format for POST and PUT methods's body
@@ -38,7 +37,7 @@ class UserEndpointBuilder:
         allowed_methods = ("get", "post", "patch", "delete")
 
     # HTTP Response Model for /users Endpoint
-    @scaf_dataclass
+    @pycats_dataclass
     class _UsersEndpointResponseModel(BaseResponseModel):
         # Default status code you expect from this endpoint
         status_code = 200
@@ -113,7 +112,7 @@ class UserEndpointBuilder:
 
 Then you can create necessary steps for tests on the steps layer and combine logic from different builders in one step:
 
-**scaf/project/api/steps/user_steps.py**
+**pycats/project/api/steps/user_steps.py**
 
 ```python
 from project.api.endpoints.user_endpoint import UserEndpointBuilder
@@ -126,7 +125,7 @@ After this, you can use these keywords in your tests.
 
 ### Custom checkers usage
 
-The SCAF API part provides the ability to add your custom response validation logic if you don't want to use internal or want to extend it.
+The PyCats API part provides the ability to add your custom response validation logic if you don't want to use internal or want to extend it.
 You can create custom checkers on the project layer or add them directly to common/rest_qa_api/rest_checkers.py
 You can implement checkers as callable objects that accept expected status and BaseResponseModel. For example:
 
